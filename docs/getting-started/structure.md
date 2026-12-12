@@ -230,7 +230,6 @@ Defines the complete data pipeline with dependencies and outputs. Enables reprod
 
 1. `validate_raw_data` - Check raw data quality
 1. `prepare_data` - Clean and merge
-1. `validate_processed_data` - Validate cleaning
 1. `build_features` - Feature engineering
 1. `validate_features` - Validate features
 

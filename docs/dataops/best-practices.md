@@ -30,8 +30,6 @@ def good_pipeline():
     validate_raw(data)  # ✅ Fail fast if source data is bad
 
     processed = process(data)
-    validate_processed(processed)  # ✅ Catch processing bugs
-
     features = engineer_features(processed)
     validate_features(features)  # ✅ Verify feature correctness
 ```

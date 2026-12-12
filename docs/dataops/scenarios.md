@@ -212,7 +212,6 @@ Running stage 'build_features':
 ⚙️  Re-running validate_features (input changed)
 ✅ Skipping validate_raw (unchanged)
 ✅ Skipping process_data (unchanged)
-✅ Skipping validate_processed (unchanged)
 
 Completed in 45 seconds (vs. 5 minutes full rebuild)
 ```

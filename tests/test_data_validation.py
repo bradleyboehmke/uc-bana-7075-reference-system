@@ -137,7 +137,7 @@ class TestReporting:
 
     def test_data_docs_are_built(self, context, raw_store):
         vd.run_checkpoint(context, raw_store, expectations.raw_store_suite())
-        docs = vd.DATA_DOCS_PATH.relative_to("gx")
+        docs = vd.DATA_DOCS_PATH.relative_to(vd.PROJECT_ROOT / "gx")
         assert (context.root_directory / docs).exists()
 
 
@@ -158,3 +158,9 @@ class TestMain:
         monkeypatch.setattr(vd, "RAW_STORE_PATH", bad_store)
 
         assert vd.main(["--stage", "raw"]) == 1
+
+    def test_missing_file_explains_what_to_run(self, tmp_path, monkeypatch, capsys):
+        monkeypatch.setattr(vd, "FEATURES_PATH", vd.PROJECT_ROOT / "data" / "no_such_file.parquet")
+
+        assert vd.main(["--stage", "features"]) == 1
+        assert "python -m src.features.build_features" in capsys.readouterr().out

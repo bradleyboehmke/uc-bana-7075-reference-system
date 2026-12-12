@@ -37,7 +37,7 @@ from utils.io import PROJECT_ROOT  # noqa: E402
 RAW_TRAIN_PATH = PROJECT_ROOT / "data" / "raw" / "train.csv"
 RAW_STORE_PATH = PROJECT_ROOT / "data" / "raw" / "store.csv"
 FEATURES_PATH = PROJECT_ROOT / "data" / "processed" / "train_features.parquet"
-DATA_DOCS_PATH = Path("gx") / "uncommitted" / "data_docs" / "local_site" / "index.html"
+DATA_DOCS_PATH = PROJECT_ROOT / "gx" / "uncommitted" / "data_docs" / "local_site" / "index.html"
 
 # GE warns about optional features this project doesn't use.
 warnings.filterwarnings("ignore", module="great_expectations")
@@ -148,7 +148,7 @@ def report(results: dict) -> bool:
         )
         for line in describe_failures(result):
             print(f"  ✗ {line}")
-    print(f"\nData Docs: {DATA_DOCS_PATH}")
+    print(f"\nData Docs: {DATA_DOCS_PATH.relative_to(PROJECT_ROOT)}")
     return all(result.success for result in results.values())
 
 
@@ -162,6 +162,22 @@ def main(argv: list[str] | None = None) -> int:
         help="Which data to validate (default: all)",
     )
     args = parser.parse_args(argv)
+
+    needed = {
+        "raw": [RAW_TRAIN_PATH, RAW_STORE_PATH],
+        "features": [FEATURES_PATH],
+        "all": [RAW_TRAIN_PATH, RAW_STORE_PATH, FEATURES_PATH],
+    }[args.stage]
+    missing = [path for path in needed if not path.exists()]
+    if missing:
+        for path in missing:
+            print(f"✗ Missing data file: {path.relative_to(PROJECT_ROOT)}")
+        if FEATURES_PATH in missing:
+            print(
+                "  Build the features first: python -m src.data.make_dataset, "
+                "then python -m src.features.build_features"
+            )
+        return 1
 
     context = get_context()
     results = {}
